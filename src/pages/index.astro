@@ -11,7 +11,18 @@ const projects: {
 	blurb: string;
 	href: string;
 	linkText: string;
+	button?: boolean; // show the link as a button
 }[] = [
+	{
+		name: 'Smidge',
+		year: '2026',
+		lang: 'TYPESCRIPT',
+		blurb:
+			'A daily drawing game: draw the object before your ink runs out. A small neural network I trained guesses as you draw, right on your phone.',
+		href: 'https://nicolasgarzione.github.io/smidge/',
+		linkText: 'PLAY',
+		button: true,
+	},
 	{
 		name: 'autonomous-race-car',
 		year: '2023',
@@ -109,7 +120,7 @@ const projects: {
 							<span class="muted">{p.year}</span>
 							{
 								p.href ? (
-									<a href={p.href} target="_blank" rel="noopener">
+									<a href={p.href} target="_blank" rel="noopener" class={p.button ? 'btn play' : undefined}>
 										{p.linkText} &rsaquo;
 									</a>
 								) : (
@@ -342,6 +353,10 @@ const projects: {
 		border-top: 1px solid var(--amber-faint);
 		padding-top: 0.6rem;
 		font-size: var(--text-sm);
+	}
+
+	.btn.play {
+		padding: 0.35rem 1.1rem;
 	}
 
 	/* "More to come" filler card */
