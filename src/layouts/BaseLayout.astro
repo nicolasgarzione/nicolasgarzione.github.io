@@ -23,12 +23,12 @@ const year = new Date().getFullYear();
 		<MainHead title={title} description={description} />
 	</head>
 	<body>
-		<!-- CRT scanline + vignette overlay -->
+		<!-- CRT glass: faint scanlines and falloff toward the corners -->
 		<div class="crt" aria-hidden="true"></div>
 
 		<header class="topbar">
 			<a class="brand" href="#top">
-				<span class="prompt">&gt;</span> N.GARZIONE
+				N.GARZIONE
 			</a>
 			<nav class="nav" aria-label="Primary">
 				{navLinks.map(({ label, href }) => <a href={href}>{label}</a>)}
@@ -42,7 +42,7 @@ const year = new Date().getFullYear();
 		<footer class="statusline">
 			<div class="wrapper statusline-inner">
 				<span>&copy; {year} NICOLAS GARZIONE</span>
-				<span class="muted">SYS: ONLINE // BUILT WITH ASTRO</span>
+				<span class="muted">SYS: ONLINE &middot; BUILT WITH ASTRO</span>
 			</div>
 		</footer>
 
@@ -52,26 +52,9 @@ const year = new Date().getFullYear();
 				inset: 0;
 				z-index: 9998;
 				pointer-events: none;
-				/* horizontal scanlines */
-				background: repeating-linear-gradient(
-					to bottom,
-					rgba(0, 0, 0, 0) 0,
-					rgba(0, 0, 0, 0) 2px,
-					rgba(0, 0, 0, 0.18) 3px,
-					rgba(0, 0, 0, 0.18) 3px
-				);
-				mix-blend-mode: multiply;
-			}
-			.crt::after {
-				/* corner vignette */
-				content: '';
-				position: absolute;
-				inset: 0;
-				background: radial-gradient(
-					ellipse at center,
-					transparent 55%,
-					rgba(0, 0, 0, 0.55) 100%
-				);
+				background:
+					radial-gradient(ellipse at center, transparent 65%, rgba(0, 0, 0, 0.3) 100%),
+					repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, 0.13) 2px 3px);
 			}
 
 			.topbar {
@@ -79,60 +62,85 @@ const year = new Date().getFullYear();
 				top: 0;
 				z-index: 100;
 				display: flex;
-				align-items: center;
+				align-items: stretch;
 				justify-content: space-between;
-				gap: 1rem;
-				flex-wrap: wrap;
-				padding: 0.75rem var(--gutter);
-				background: rgba(10, 10, 8, 0.92);
+				background: var(--bg);
 				border-bottom: 1px solid var(--line);
-				backdrop-filter: blur(4px);
+				padding-inline: var(--edge);
+				font-stretch: 88%;
+				font-weight: 700;
 			}
 			.brand {
+				padding-block: 0.8rem;
+				color: var(--fg);
 				font-weight: 800;
-				letter-spacing: 0.18em;
-				color: var(--amber);
-			}
-			.brand:hover {
-				text-decoration: none;
-			}
-			.prompt {
-				color: var(--red);
+				letter-spacing: 0.04em;
 			}
 			.nav {
 				display: flex;
-				gap: 1.1rem;
-				flex-wrap: wrap;
-				font-size: var(--text-sm);
-				letter-spacing: 0.12em;
 				text-transform: uppercase;
+				font-size: var(--text-sm);
 			}
 			.nav a {
-				color: var(--fg-dim);
+				display: grid;
+				place-items: center;
+				padding: 0.8rem 1.3rem;
+				border-left: 1px solid var(--line);
 			}
-			.nav a:hover {
-				color: var(--amber);
+			.nav a:last-child {
+				border-right: 1px solid var(--line);
+			}
+			.nav a:hover,
+			.nav a:focus-visible,
+			.brand:hover {
 				text-decoration: none;
+			}
+			.nav a:hover,
+			.nav a:focus-visible {
+				background: var(--orange);
+				color: var(--bg);
+				text-shadow: none;
+			}
+			@media (max-width: 640px) {
+				.topbar {
+					flex-direction: column;
+					padding-inline: 0;
+				}
+				.brand {
+					padding: 0.6rem var(--edge) 0.4rem;
+				}
+				.nav {
+					display: grid;
+					grid-template-columns: repeat(4, 1fr);
+					border-top: 1px solid var(--line);
+				}
+				.nav a {
+					padding: 0.7rem 0;
+				}
+				.nav a:first-child {
+					border-left: 0;
+				}
+				.nav a:last-child {
+					border-right: 0;
+				}
 			}
 
 			.statusline {
-				margin-top: 4rem;
-				border-top: 1px solid var(--line);
-				background: var(--bg-panel);
-				font-size: var(--text-xs);
-				letter-spacing: 0.1em;
-				text-transform: uppercase;
+				border-top: 3px solid var(--orange);
+				font-size: var(--text-sm);
+				font-stretch: 88%;
+				font-weight: 600;
 				color: var(--fg-dim);
 			}
 			.statusline-inner {
 				display: flex;
 				justify-content: space-between;
-				gap: 1rem;
+				gap: 0.4rem 1rem;
 				flex-wrap: wrap;
-				padding-block: 1rem;
+				padding-block: 1.1rem;
 			}
 			.muted {
-				color: var(--amber-dim);
+				color: var(--mint);
 			}
 		</style>
 	</body>

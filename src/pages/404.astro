@@ -5,7 +5,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 <BaseLayout title="404 — Not Found" description="404 Error — this page was not found">
 	<section class="wrapper err">
 		<div class="hazard"></div>
-		<p class="eyebrow">// ERROR 404</p>
+		<p class="code">ERROR 404</p>
 		<h1>SIGNAL LOST</h1>
 		<p class="msg">The requested page could not be located.</p>
 		<p><a class="back" href="/">&lsaquo; RETURN TO INDEX</a></p>
@@ -13,20 +13,24 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 	<style>
 		.err {
-			padding-top: 4rem;
+			min-height: 70vh;
+			padding-block: 4rem;
 			display: flex;
 			flex-direction: column;
+			justify-content: center;
 			gap: 1rem;
 		}
+		h1,
+		.code {
+			color: var(--red);
+			text-shadow: 0 0 0.35em rgba(255, 58, 30, 0.5);
+		}
 		.hazard {
-			max-width: 12rem;
+			--orange: var(--red);
+			margin-bottom: 1rem;
 		}
-		.msg {
-			color: var(--fg-dim);
-		}
-		.back {
-			font-weight: 700;
-			letter-spacing: 0.1em;
+		.code {
+			font-weight: 800;
 		}
 	</style>
 </BaseLayout>

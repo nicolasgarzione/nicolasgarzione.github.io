@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Harmonics from '../components/Harmonics.astro';
+import { wires } from '../lib/wires';
 
 const GITHUB = 'https://github.com/nicolasgarzione';
 
@@ -12,6 +14,7 @@ const projects: {
 	href: string;
 	linkText: string;
 	button?: boolean; // show the link as a button
+	code?: string; // source link, when the main link goes elsewhere
 }[] = [
 	{
 		name: 'Squint',
@@ -20,6 +23,7 @@ const projects: {
 		blurb:
 			'A daily race against an AI: name five blurry photos as they sharpen. One vision model picks the lookalike answers, and another plays against you.',
 		href: 'https://nicolasgarzione.github.io/squint/',
+		code: `${GITHUB}/squint`,
 		linkText: 'PLAY',
 		button: true,
 	},
@@ -30,6 +34,7 @@ const projects: {
 		blurb:
 			'A daily drawing game: draw the object before your ink runs out. A small neural network I trained guesses as you draw, right on your phone.',
 		href: 'https://nicolasgarzione.github.io/smidge/',
+		code: `${GITHUB}/smidge`,
 		linkText: 'PLAY',
 		button: true,
 	},
@@ -89,62 +94,71 @@ const projects: {
 
 <BaseLayout>
 	<!-- ============ HERO ============ -->
-	<section class="hero wrapper">
-		<div class="hazard hero-hazard"></div>
-		<p class="eyebrow">// INDEX</p>
-		<h1>NICOLAS<br />GARZIONE</h1>
-		<p class="role">ROBOTICS &nbsp;&middot;&nbsp; CONTROLS &nbsp;&middot;&nbsp; HUMAN-ROBOT INTERACTION</p>
-
-		<div class="boot panel">
-			<p><span class="ok">&gt;</span> initializing portfolio<span class="dots"></span></p>
-			<p>
-				<span class="ok">&gt;</span> Robotics &amp; controls engineer building systems deployed in the real world.
-			</p>
-			<p class="cursor"><span class="ok">&gt;</span>&nbsp;</p>
+	<section class="hero">
+		<div class="wrapper hero-top">
+			<h1>NICOLAS<br />GARZIONE</h1>
+			<div class="hero-side">
+				<p class="role">
+					<span>ROBOTICS</span><span>CONTROLS</span><span>HUMAN-ROBOT INTERACTION</span>
+				</p>
+				<div class="boot">
+					<p>initializing portfolio<span class="dots"></span></p>
+					<p class="cursor">
+						Robotics &amp; controls engineer building systems deployed in the real world.
+					</p>
+				</div>
+				<div class="cta-row">
+					<a class="btn" href="#projects">VIEW PROJECTS</a>
+					<a class="btn ghost" href="#contact">CONTACT</a>
+				</div>
+			</div>
 		</div>
-
-		<div class="cta-row">
-			<a class="btn" href="#projects">VIEW PROJECTS</a>
-			<a class="btn ghost" href="#contact">CONTACT</a>
-		</div>
+		<Harmonics />
 	</section>
 
 	<!-- ============ PROJECTS ============ -->
 	<section id="projects" class="section wrapper">
 		<div class="section-head">
-			<h2>// PROJECTS</h2>
+			<h2>PROJECTS</h2>
 			<span class="count">[ {projects.length.toString().padStart(2, '0')} RECORDS ]</span>
 		</div>
 
 		<ul class="grid">
 			{
 				projects.map((p, i) => (
-					<li class="panel card">
-						<div class="card-top">
-							<span class="idx">{(i + 1).toString().padStart(2, '0')}</span>
-							<span class="tag">{p.lang}</span>
-						</div>
-						<h3 class="card-name">{p.name}</h3>
-						<p class="card-blurb">{p.blurb}</p>
-						<div class="card-foot">
-							<span class="muted">{p.year}</span>
-							{
-								p.href ? (
-									<a href={p.href} target="_blank" rel="noopener" class={p.button ? 'btn play' : undefined}>
+					<li class:list={['card', { solid: p.button }]}>
+						<div class="card-in">
+							<div class="card-top">
+								<span>{(i + 1).toString().padStart(2, '0')}</span>
+								<span>{p.lang}</span>
+							</div>
+							<svg class="wire" viewBox="0 0 240 120" aria-hidden="true">
+								{wires[p.name]?.().map((s) => (
+									<path d={s.d} stroke-width={s.w ?? 1.4} opacity={s.o} />
+								))}
+							</svg>
+							<h3>{p.name}</h3>
+							<p class="card-blurb">{p.blurb}</p>
+							<div class="card-foot">
+								<span>{p.year}</span>
+								<span class="card-links">
+									{p.code && (
+										<a class="code" href={p.code} target="_blank" rel="noopener" aria-label={`${p.name}: CODE`}>
+											CODE &rsaquo;
+										</a>
+									)}
+									<a class="main" href={p.href} target="_blank" rel="noopener" aria-label={`${p.name}: ${p.linkText}`}>
 										{p.linkText} &rsaquo;
 									</a>
-								) : (
-									<span class="muted">{p.linkText}</span>
-								)
-							}
+								</span>
+							</div>
 						</div>
 					</li>
 				))
 			}
-			<li class="card placeholder-card" aria-hidden="true">
-				<span class="ph-plus">+</span>
-				<span class="ph-text">MORE TO COME</span>
-				<span class="ph-sub">// under construction</span>
+			<li class="more" aria-hidden="true">
+				<span class="more-text">+ MORE TO COME</span>
+				<span>under construction</span>
 			</li>
 		</ul>
 	</section>
@@ -152,10 +166,10 @@ const projects: {
 	<!-- ============ ABOUT ============ -->
 	<section id="about" class="section wrapper">
 		<div class="section-head">
-			<h2>// ABOUT</h2>
+			<h2>ABOUT</h2>
 		</div>
-		<div class="panel about">
-			<p><span class="amber">$</span> whoami</p>
+		<div class="about">
+			<p class="label"><span>PROFILE</span></p>
 			<p>
 				Senior robotics engineer at Anduril Industries. My work is about getting robots
 				out of the lab and into the field &mdash; building and deploying systems that have to
@@ -163,7 +177,7 @@ const projects: {
 				failure isn&rsquo;t an option.
 			</p>
 
-			<p class="about-cmd"><span class="amber">$</span> cat goals.txt</p>
+			<p class="label"><span>GOALS</span></p>
 			<p>
 				That experience taught me what practical robotics actually takes, and it pulled my
 				focus toward <strong>human-robot interaction</strong> &mdash; how people and autonomous
@@ -172,14 +186,14 @@ const projects: {
 				around them.
 			</p>
 
-			<p class="about-cmd"><span class="amber">$</span> cat education.txt</p>
+			<p class="label"><span>EDUCATION</span></p>
 			<p>
 				M.S. Mechanical Engineering, Robotics &amp; Controls &middot; University of Colorado Boulder<br
 				/>
 				B.S. Mechanical Engineering &middot; University of Colorado Boulder
 			</p>
 
-			<p class="about-cmd"><span class="amber">$</span> cat skills.txt</p>
+			<p class="label"><span>SKILLS</span></p>
 			<ul class="skills">
 				<li><span class="skills-key">LANG</span> Rust &middot; C++ &middot; Python &middot; Go &middot; MATLAB</li>
 				<li>
@@ -193,21 +207,26 @@ const projects: {
 
 	<!-- ============ CONTACT ============ -->
 	<section id="contact" class="section wrapper">
-		<div class="section-head">
-			<h2>// CONTACT</h2>
-		</div>
-		<div class="panel contact">
-			<a class="contact-row" href={GITHUB} target="_blank" rel="noopener">
-				<span class="contact-key">GITHUB</span>
-				<span class="contact-val">github.com/nicolasgarzione</span>
+		<div class="contact">
+			<h2>CONTACT</h2>
+			<span class="link a"></span><span class="link b"></span><span class="link c"></span>
+			<a class="node top" href={GITHUB} target="_blank" rel="noopener">
+				<span class="node-in">
+					<span class="contact-key">GITHUB</span>
+					<span class="contact-val">github.com/nicolasgarzione</span>
+				</span>
 			</a>
-			<a class="contact-row" href="https://www.linkedin.com/in/nicolas-garzione/" target="_blank" rel="noopener">
-				<span class="contact-key">LINKEDIN</span>
-				<span class="contact-val">linkedin.com/in/nicolas-garzione</span>
+			<a class="node left" href="https://www.linkedin.com/in/nicolas-garzione/" target="_blank" rel="noopener">
+				<span class="node-in">
+					<span class="contact-key">LINKEDIN</span>
+					<span class="contact-val">linkedin.com/in/nicolas-garzione</span>
+				</span>
 			</a>
-			<a class="contact-row" href="mailto:nicolas.garzione@gmail.com">
-				<span class="contact-key">EMAIL</span>
-				<span class="contact-val">nicolas.garzione@gmail.com</span>
+			<a class="node right" href="mailto:nicolas.garzione@gmail.com">
+				<span class="node-in">
+					<span class="contact-key">EMAIL</span>
+					<span class="contact-val">nicolas.garzione@gmail.com</span>
+				</span>
 			</a>
 		</div>
 	</section>
@@ -216,37 +235,53 @@ const projects: {
 <style>
 	/* ---------- Hero ---------- */
 	.hero {
-		padding-top: 3.5rem;
-		padding-bottom: 2rem;
+		display: grid;
+		grid-template-rows: auto minmax(15rem, 1fr);
+		min-height: calc(100svh - 3.2rem);
 	}
-	.hero-hazard {
-		max-width: 14rem;
-		margin-bottom: 1.5rem;
+	.hero-top {
+		display: grid;
+		grid-template-columns: auto minmax(17rem, 24rem);
+		justify-content: space-between;
+		align-items: end;
+		gap: 2rem 3rem;
+		padding-block: clamp(2rem, 5vh, 4rem) clamp(1.8rem, 4vh, 3rem);
 	}
-	.hero h1 {
-		margin-block: 0.5rem 0.75rem;
+	/* Stretched tall, the way title cards squeeze their lettering */
+	h1 {
+		transform: scaleY(1.22);
+		transform-origin: bottom;
+		margin-top: 0.3em;
+	}
+	@media (min-width: 1001px) {
+		h1 {
+			font-size: min(10vw, 10rem);
+		}
 	}
 	.role {
-		color: var(--fg-dim);
-		letter-spacing: 0.18em;
-		font-size: var(--text-sm);
-		text-transform: uppercase;
-		margin-bottom: 2rem;
+		font-weight: 800;
+		font-stretch: 80%;
+		font-size: 1.5rem;
+		line-height: 1.15;
+		color: var(--orange);
+	}
+	.role span {
+		display: block;
 	}
 	.boot {
-		max-width: 44rem;
-		line-height: 1.9;
-		font-size: var(--text-sm);
+		margin-block: 1.1rem 1.5rem;
 	}
-	.boot p + p {
-		margin-top: 0.4rem;
-	}
-	.ok {
-		color: var(--amber);
+	.boot p:first-child {
+		text-transform: uppercase;
+		font-weight: 700;
+		font-stretch: 88%;
+		margin-bottom: 0.3rem;
+		color: var(--mint);
+		text-shadow: 0 0 0.7em rgba(92, 255, 176, 0.45);
 	}
 	.dots::after {
 		content: '...';
-		animation: dots 1.6s steps(4) infinite;
+		animation: dots 1.6s steps(1) infinite;
 	}
 	@keyframes dots {
 		0% {
@@ -264,220 +299,448 @@ const projects: {
 	}
 	.cta-row {
 		display: flex;
-		gap: 1rem;
+		gap: 0.8rem;
 		flex-wrap: wrap;
-		margin-top: 2rem;
 	}
 	.btn {
-		display: inline-block;
-		padding: 0.7rem 1.4rem;
-		border: 1px solid var(--amber);
-		color: var(--amber);
-		font-weight: 700;
-		letter-spacing: 0.12em;
-		font-size: var(--text-sm);
-		clip-path: polygon(0 0, calc(100% - 0.6rem) 0, 100% 0.6rem, 100% 100%, 0.6rem 100%, 0 calc(100% - 0.6rem));
+		padding: 0.7rem 1.3rem;
+		border: 2px solid var(--orange);
+		background: var(--plate);
+		color: var(--bg);
+		font-weight: 800;
+		font-stretch: 88%;
+		text-shadow: none;
+		box-shadow: 0 0 1.6rem rgba(255, 110, 30, 0.35);
+	}
+	.btn.ghost {
+		background: none;
+		color: var(--orange);
+		box-shadow: none;
 	}
 	.btn:hover {
-		background: var(--amber);
+		background: var(--mint);
+		border-color: var(--mint);
 		color: var(--bg);
 		text-decoration: none;
 	}
-	.btn.ghost {
-		border-color: var(--line-strong);
-		color: var(--fg-dim);
-	}
-	.btn.ghost:hover {
-		background: transparent;
-		color: var(--amber);
-		border-color: var(--amber);
+	@media (max-width: 1000px) {
+		.hero-top {
+			grid-template-columns: 1fr;
+		}
 	}
 
 	/* ---------- Sections ---------- */
 	.section {
-		padding-top: 3.5rem;
+		padding-top: clamp(4.5rem, 10vw, 8rem);
 	}
 	.section-head {
 		display: flex;
-		align-items: baseline;
+		align-items: end;
 		justify-content: space-between;
-		gap: 1rem;
-		border-bottom: 1px solid var(--line);
-		padding-bottom: 0.6rem;
-		margin-bottom: 1.75rem;
+		flex-wrap: wrap;
+		gap: 0.6rem 1rem;
+		border-bottom: 3px solid var(--orange);
+		padding-bottom: 1.8rem;
+		margin-bottom: 1.6rem;
 	}
 	.count {
-		color: var(--amber-dim);
-		font-size: var(--text-sm);
-		letter-spacing: 0.12em;
-		white-space: nowrap;
+		color: var(--mint);
+		font-weight: 700;
+		font-stretch: 88%;
+		text-shadow: 0 0 0.7em rgba(92, 255, 176, 0.45);
 	}
 
-	/* ---------- Project grid ---------- */
+	/* ---------- Projects ---------- */
 	.grid {
 		list-style: none;
 		padding: 0;
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-		gap: 1.1rem;
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+		gap: 1rem;
+	}
+
+	/* Cut-corner plate: outer shape is the border, .card-in is the face */
+	.card,
+	.node {
+		--cut: 1.5rem;
+		--b: 2px;
+		padding: var(--b);
+		background: var(--edge-color, var(--orange));
+	}
+	.card,
+	.card-in {
+		clip-path: polygon(
+			0 0,
+			calc(100% - var(--cut)) 0,
+			100% var(--cut),
+			100% 100%,
+			var(--cut) 100%,
+			0 calc(100% - var(--cut))
+		);
 	}
 	.card {
+		grid-column: span 2;
+		position: relative;
+	}
+	.card-in {
+		--cut: calc(1.5rem - 0.586 * var(--b));
+		height: 100%;
 		display: flex;
 		flex-direction: column;
-		gap: 0.6rem;
-		transition: border-color 0.15s ease, transform 0.15s ease;
+		padding: 1rem 1.25rem 1.1rem;
+		background: radial-gradient(ellipse at 50% 30%, #241006, #100704 80%);
 	}
-	.card:hover {
-		border-color: var(--line-strong);
-		transform: translateY(-2px);
-	}
-	.card-top {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		font-size: var(--text-xs);
-		letter-spacing: 0.1em;
-	}
-	.idx {
-		color: var(--amber-dim);
-	}
-	.tag {
-		color: var(--bg);
-		background: var(--amber);
-		padding: 0.1rem 0.5rem;
-		font-weight: 700;
-	}
-	.card-name {
-		color: var(--amber);
-		word-break: break-word;
-	}
-	.card-blurb {
-		color: var(--fg-dim);
-		font-size: var(--text-sm);
-		flex: 1;
-	}
+	.card-top,
 	.card-foot {
 		display: flex;
 		justify-content: space-between;
-		align-items: center;
-		border-top: 1px solid var(--amber-faint);
-		padding-top: 0.6rem;
+		font-weight: 700;
+		font-stretch: 88%;
 		font-size: var(--text-sm);
 	}
-
-	.btn.play {
-		padding: 0.35rem 1.1rem;
+	.card-top {
+		color: var(--fg-dim);
+		padding-right: 0.6rem;
 	}
-
-	/* "More to come" filler card */
-	.placeholder-card {
+	.wire {
+		display: block;
+		width: 100%;
+		height: 9.5rem;
+		margin-block: 0.9rem 1.1rem;
+		fill: none;
+		stroke: var(--orange);
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		filter: drop-shadow(0 0 5px rgba(255, 110, 30, 0.6));
+	}
+	h3 {
+		font-weight: 800;
+		font-stretch: 75%;
+		font-size: 1.65rem;
+		line-height: 1.05;
+		text-transform: uppercase;
+		color: var(--orange);
+	}
+	.card-blurb {
+		flex: 1;
+		margin-block: 0.6rem 1.1rem;
+		font-size: 1rem;
+	}
+	.card-foot {
+		align-items: baseline;
+		color: var(--fg-dim);
+	}
+	.card-links {
 		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		gap: 0.35rem;
-		min-height: 11rem;
-		padding: 1.25rem;
-		border: 1px dashed var(--line);
-		background: repeating-linear-gradient(
-			-45deg,
-			transparent 0,
-			transparent 12px,
-			var(--amber-faint) 12px,
-			var(--amber-faint) 13px
-		);
-		color: var(--amber-dim);
-		text-align: center;
+		gap: 0.6rem;
 	}
-	.ph-plus {
-		font-size: var(--text-xl);
-		color: var(--amber);
-		line-height: 1;
+	/* The main link covers its whole card; the code link sits above it */
+	.card-foot .main::after {
+		content: '';
+		position: absolute;
+		inset: 0;
 	}
-	.ph-text {
-		font-weight: 700;
-		letter-spacing: 0.14em;
-		color: var(--amber);
+	.card:hover {
+		--edge-color: var(--mint);
 	}
-	.ph-sub {
-		font-size: var(--text-xs);
-		letter-spacing: 0.1em;
+	.card:hover .wire {
+		stroke: var(--mint);
+		filter: drop-shadow(0 0 5px rgba(92, 255, 176, 0.6));
+	}
+	.card:hover :is(h3, a) {
+		color: var(--mint);
+		text-decoration: none;
+	}
+	.card:focus-within:has(:focus-visible) {
+		--edge-color: var(--mint);
+		--b: 4px;
 	}
 
-	/* ---------- About / Contact ---------- */
-	.about p + p {
-		margin-top: 0.75rem;
+	/* The two playable ones are fully lit */
+	.solid {
+		grid-column: span 3;
 	}
-	.about .amber {
-		color: var(--amber);
+	.solid .card-in {
+		background: var(--plate);
+		color: #1a0a02;
+		text-shadow: none;
 	}
-	.about strong {
-		color: var(--amber);
-		font-weight: 700;
+	.solid .wire {
+		height: 12rem;
+		stroke: #1a0a02;
+		filter: none;
 	}
+	.solid h3 {
+		font-family: var(--font-title);
+		font-weight: 900;
+		font-stretch: 62.5%;
+		font-size: clamp(3rem, 6vw, 4.6rem);
+		line-height: 1;
+		color: inherit;
+	}
+	.solid .card-blurb {
+		font-size: var(--text-base);
+		font-weight: 500;
+		max-width: 34rem;
+	}
+	.solid :is(.card-top, .card-foot) {
+		color: inherit;
+	}
+	.solid .card-foot {
+		align-items: center;
+	}
+	.solid .card-foot a {
+		background: #1a0a02;
+		color: var(--orange-hot);
+		border: 2px solid #1a0a02;
+		padding: 0.55rem 1.4rem;
+		font-size: 1rem;
+	}
+	.solid .card-foot .code {
+		position: relative;
+		z-index: 1;
+		background: none;
+		color: #1a0a02;
+	}
+	.solid .card-foot .code:hover {
+		background: #1a0a02;
+		color: var(--mint);
+	}
+	.solid:hover .card-in {
+		background: var(--mint);
+	}
+	.solid:hover .wire {
+		stroke: #1a0a02;
+		filter: none;
+	}
+	.solid:hover h3 {
+		color: inherit;
+	}
+
+	.more {
+		grid-column: 1 / -1;
+		display: flex;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 0.3rem 1rem;
+		padding: 1rem 1.25rem;
+		border: 2px dashed var(--line);
+		color: var(--fg-dim);
+		font-stretch: 88%;
+	}
+	.more-text {
+		font-weight: 800;
+		color: var(--orange);
+	}
+	@media (max-width: 960px) {
+		.card {
+			grid-column: span 3;
+		}
+	}
+	@media (max-width: 640px) {
+		.card {
+			grid-column: 1 / -1;
+		}
+	}
+
+	/* ---------- About ---------- */
+	.about {
+		display: grid;
+		grid-template-columns: minmax(12rem, 1fr) 3fr;
+		gap: 2.4rem 2rem;
+	}
+	.about > * {
+		max-width: 52rem;
+	}
+	.about > p:not(.label) {
+		font-size: 1.3rem;
+	}
+	.label span {
+		display: inline-block;
+		padding: 0.25rem 0.7rem;
+		background: var(--plate);
+		color: #1a0a02;
+		font-weight: 800;
+		font-stretch: 88%;
+		text-shadow: none;
+	}
+	.about strong,
 	.about em {
-		color: var(--amber-bright);
-		font-style: italic;
-	}
-	.about-cmd {
-		margin-top: 1.5rem;
+		color: var(--mint);
+		text-shadow: 0 0 0.7em rgba(92, 255, 176, 0.45);
 	}
 	.skills {
 		list-style: none;
 		padding: 0;
-		margin-top: 0.6rem;
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-		font-size: var(--text-sm);
-		color: var(--fg-dim);
+	}
+	.skills li {
+		display: grid;
+		grid-template-columns: 7rem 1fr;
+		padding-block: 0.7rem;
+		border-top: 1px solid var(--line);
+	}
+	.skills li:last-child {
+		border-bottom: 1px solid var(--line);
 	}
 	.skills-key {
-		display: inline-block;
-		min-width: 6.5rem;
-		color: var(--bg);
-		background: var(--amber-dim);
-		padding: 0.05rem 0.5rem;
-		margin-right: 0.6rem;
-		font-weight: 700;
-		letter-spacing: 0.06em;
+		color: var(--orange);
+		font-weight: 800;
+		font-stretch: 88%;
 	}
-	.placeholder {
-		color: var(--red);
-		font-size: var(--text-sm);
-	}
-	.muted {
-		color: var(--amber-dim);
+	@media (max-width: 760px) {
+		.about {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 0.9rem;
+		}
+		.about > .label:not(:first-child) {
+			margin-top: 1.6rem;
+		}
+		.about > p:not(.label) {
+			font-size: var(--text-base);
+		}
 	}
 
+	/* ---------- Contact: three linked nodes around the title ----------
+	   The facing cut corners are parallel, so the links between them sit square. */
+	#contact {
+		padding-bottom: clamp(4.5rem, 10vw, 8rem);
+	}
 	.contact {
+		--cut: 88px;
+		--side: 35%;
+		--gap: 60px; /* distance between facing corners, per axis */
+		--h: 208px;
+		position: relative;
+		height: calc(2 * var(--h) - var(--cut) + var(--gap));
+		max-width: 68rem;
+		margin-inline: auto;
+	}
+	.contact h2 {
+		position: absolute;
+		top: 71%;
+		left: 50%;
+		transform: translate(-50%, -50%) scaleY(1.2);
+		font-size: min(5.4vw, 4rem);
+	}
+	.node {
+		--b: 4px;
+		--cut: 88px;
+		position: absolute;
+		width: var(--side);
+		height: var(--h);
+		color: #04140c;
+		text-shadow: none;
+		clip-path: var(--shape);
+	}
+	.node-in {
+		--cut: calc(88px - 0.586 * 4px);
+		height: 100%;
 		display: flex;
 		flex-direction: column;
-	}
-	.contact-row {
-		display: flex;
-		gap: 1rem;
-		padding: 0.85rem 0;
-		align-items: baseline;
-		flex-wrap: wrap;
-		border-bottom: 1px solid var(--amber-faint);
-	}
-	.contact-row:last-child {
-		border-bottom: 0;
-	}
-	a.contact-row:hover {
-		text-decoration: none;
+		justify-content: center;
+		align-items: center;
+		background: radial-gradient(ellipse at 50% 45%, #8affc9, var(--mint) 75%);
+		clip-path: var(--shape);
 	}
 	.contact-key {
-		color: var(--amber-dim);
-		letter-spacing: 0.12em;
-		min-width: 7rem;
-		font-size: var(--text-sm);
+		font-family: var(--font-title);
+		font-weight: 900;
+		font-stretch: 62.5%;
+		font-size: 2.9rem;
+		line-height: 1.1;
 	}
 	.contact-val {
-		color: var(--fg);
+		font-weight: 700;
+		font-stretch: 80%;
+		font-size: 1.15rem;
 	}
-	a.contact-row:hover .contact-val {
-		color: var(--amber-bright);
+	.node:hover {
+		text-decoration: none;
+	}
+	.node:hover .node-in {
+		background: var(--plate);
+	}
+	.node:focus-visible {
+		background: var(--fg);
+	}
+	.node:focus-visible .node-in {
+		background: var(--plate);
+	}
+	.top {
+		top: 0;
+		left: calc(var(--side) - 88px + var(--gap));
+		width: auto;
+		right: calc(var(--side) - 88px + var(--gap));
+	}
+	.left,
+	.right {
+		bottom: 0;
+	}
+	.right {
+		right: 0;
+	}
+	.top,
+	.top .node-in {
+		--shape: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+	}
+	.left,
+	.left .node-in {
+		--shape: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+	}
+	.right,
+	.right .node-in {
+		--shape: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut));
+	}
+	.link {
+		position: absolute;
+		height: 16px;
+		background: var(--orange);
+	}
+	.link.a,
+	.link.b {
+		width: calc(var(--gap) * 1.4142 + 4px);
+		top: calc(var(--h) - 44px + var(--gap) / 2 - 8px);
+	}
+	.link.a {
+		left: calc(var(--side) - 44px + var(--gap) / 2);
+		transform: translateX(-50%) rotate(-45deg);
+	}
+	.link.b {
+		right: calc(var(--side) - 44px + var(--gap) / 2);
+		transform: translateX(50%) rotate(45deg);
+	}
+	.link.c {
+		left: var(--side);
+		right: var(--side);
+		bottom: 28px;
+	}
+	@media (max-width: 860px) {
+		.contact {
+			height: auto;
+			display: grid;
+			gap: 1rem;
+		}
+		.contact h2 {
+			position: static;
+			transform: none;
+			font-size: clamp(3.4rem, 8vw, 6.5rem);
+			margin-bottom: 0.6rem;
+		}
+		.link {
+			display: none;
+		}
+		.node {
+			position: static;
+			width: 100%;
+			height: 8.5rem;
+		}
+		.contact .node,
+		.contact .node-in {
+			--cut: 1.5rem;
+			--shape: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+		}
+		.contact .node-in {
+			--cut: calc(1.5rem - 0.586 * 4px);
+		}
 	}
 </style>

@@ -1,44 +1,33 @@
 /* ============================================================
-   Terminal theme — amber/red on near-black, monospace.
-   Minimal, high-contrast, retro-futuristic console aesthetic.
+   Phosphor theme. Three neon colours on a warm black, set like
+   broadcast title cards and lit like an old tube monitor.
    ============================================================ */
 
 :root {
-	/* Core palette */
-	--bg: #0a0a08; /* near-black, faintly warm */
-	--bg-panel: #110f0a; /* slightly raised panel */
-	--bg-panel-2: #161309;
+	color-scheme: dark;
 
-	--amber: #ffae00; /* primary accent / headings */
-	--amber-bright: #ffc23d;
-	--amber-dim: #b9810a; /* muted labels */
-	--amber-faint: rgba(255, 174, 0, 0.14); /* hairlines / fills */
+	--bg: #0a0503;
+	--orange: #ff7a1a; /* dominant: plates, rules, wireframes */
+	--orange-hot: #ff9a45; /* centre of a lit plate */
+	--mint: #5cffb0; /* live signal, links that respond */
+	--red: #ff3a1e; /* sparing: traces, errors */
 
-	--red: #ff3b2f; /* alert accent, used sparingly */
-	--red-dim: #b3261a;
+	--fg: #ffeedd;
+	--fg-dim: #dcae8c;
+	--line: rgba(255, 122, 26, 0.38);
 
-	--fg: #f0dcab; /* warm off-white body text */
-	--fg-dim: #b4a074; /* secondary text */
+	/* A lit plate: brighter in the middle, like phosphor */
+	--plate: radial-gradient(ellipse at 50% 40%, var(--orange-hot), var(--orange) 75%);
 
-	--line: rgba(255, 174, 0, 0.28); /* default border color */
-	--line-strong: rgba(255, 174, 0, 0.6);
+	--font-title: 'Noto Serif', 'Times New Roman', serif;
+	--font-ui: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
 
-	/* Type */
-	--font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas,
-		monospace;
+	--text-sm: 0.9rem;
+	--text-base: 1.0625rem;
 
-	--text-xs: 0.75rem;
-	--text-sm: 0.85rem;
-	--text-base: 1rem;
-	--text-md: 1.15rem;
-	--text-lg: 1.4rem;
-	--text-xl: 1.9rem;
-	--text-2xl: 2.6rem;
-	--text-3xl: clamp(2.6rem, 8vw, 4.5rem);
-
-	/* Layout */
-	--maxw: 70rem;
-	--gutter: 1.5rem;
+	--maxw: 80rem;
+	--gutter: clamp(1.1rem, 4vw, 3rem);
+	--edge: max(var(--gutter), calc((100vw - var(--maxw)) / 2 + var(--gutter)));
 }
 
 *,
@@ -46,74 +35,67 @@
 *::after {
 	box-sizing: border-box;
 	margin: 0;
+	min-width: 0;
 }
 
-html,
-body {
-	min-height: 100%;
+html {
+	scroll-padding-top: 5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+	html {
+		scroll-behavior: smooth;
+	}
 }
 
 body {
-	background-color: var(--bg);
+	min-height: 100vh;
+	background: var(--bg);
 	color: var(--fg);
-	font-family: var(--font-mono);
-	font-size: 16px;
-	line-height: 1.6;
+	font-family: var(--font-ui);
+	font-size: var(--text-base);
+	line-height: 1.55;
 	-webkit-font-smoothing: antialiased;
-	overflow-x: hidden;
-}
-
-img {
-	max-width: 100%;
-	height: auto;
+	overflow-x: clip;
+	text-shadow: 0 0 0.7em rgba(255, 140, 60, 0.3);
 }
 
 a {
-	color: var(--amber);
+	color: var(--orange);
 	text-decoration: none;
 }
-
-a:hover,
-a:focus-visible {
-	color: var(--amber-bright);
+a:hover {
 	text-decoration: underline;
 	text-underline-offset: 3px;
 }
 
+/* Title-card lettering: heavy serif, squeezed */
 h1,
-h2,
-h3,
-h4 {
-	line-height: 1.1;
-	font-weight: 700;
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
-	color: var(--amber);
+h2 {
+	font-family: var(--font-title);
+	font-weight: 900;
+	font-stretch: 62.5%;
+	line-height: 0.86;
+	color: var(--fg);
+	text-shadow:
+		0 0 0.06em rgba(255, 170, 100, 0.55),
+		0 0 0.32em rgba(255, 110, 30, 0.42);
 }
-
 h1 {
-	font-size: var(--text-3xl);
-	letter-spacing: 0.02em;
+	font-size: min(18.5vw, 9.5rem);
 }
 h2 {
-	font-size: var(--text-xl);
-}
-h3 {
-	font-size: var(--text-md);
+	font-size: clamp(3.4rem, 8vw, 6.5rem);
 }
 
 ::selection {
-	background: var(--amber);
+	background: var(--mint);
 	color: var(--bg);
 }
-
-/* Focus ring */
 :focus-visible {
-	outline: 2px solid var(--amber);
-	outline-offset: 2px;
+	outline: 3px solid var(--mint);
+	outline-offset: 3px;
 }
 
-/* ---------- Layout helpers ---------- */
 .wrapper {
 	width: 100%;
 	max-width: var(--maxw);
@@ -121,80 +103,33 @@ h3 {
 	padding-inline: var(--gutter);
 }
 
-.sr-only {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	padding: 0;
-	margin: -1px;
-	overflow: hidden;
-	clip: rect(0, 0, 0, 0);
-	white-space: nowrap;
-	border-width: 0;
-}
-
-/* ---------- Reusable terminal bits ---------- */
-
-/* Hazard stripe accent bar */
 .hazard {
-	height: 0.55rem;
-	width: 100%;
-	background: repeating-linear-gradient(
-		-45deg,
-		var(--amber) 0,
-		var(--amber) 0.7rem,
-		var(--bg) 0.7rem,
-		var(--bg) 1.4rem
-	);
-	opacity: 0.85;
+	height: 1.1rem;
+	background: repeating-linear-gradient(-45deg, var(--orange) 0 1.1rem, transparent 1.1rem 2.2rem);
 }
 
-/* Angular panel: clipped top-right + bottom-left corners */
-.panel {
-	position: relative;
-	background: var(--bg-panel);
-	border: 1px solid var(--line);
-	padding: 1.25rem 1.4rem;
-	clip-path: polygon(
-		0 0,
-		calc(100% - 0.9rem) 0,
-		100% 0.9rem,
-		100% 100%,
-		0.9rem 100%,
-		0 calc(100% - 0.9rem)
-	);
-}
-
-/* Section eyebrow label, e.g. "// PROJECTS" */
-.eyebrow {
-	display: inline-block;
-	font-size: var(--text-sm);
-	letter-spacing: 0.25em;
-	text-transform: uppercase;
-	color: var(--amber-dim);
-}
-
-/* Blinking block cursor */
 .cursor::after {
-	content: '\2588';
-	color: var(--amber);
+	content: '';
+	display: inline-block;
+	width: 0.55em;
+	height: 1em;
+	margin-left: 0.25em;
+	vertical-align: -0.12em;
+	background: var(--mint);
+	box-shadow: 0 0 0.7em rgba(92, 255, 176, 0.6);
 	animation: blink 1.1s steps(1) infinite;
-	margin-left: 0.1em;
 }
-
 @keyframes blink {
-	0%,
 	50% {
-		opacity: 1;
-	}
-	50.01%,
-	100% {
 		opacity: 0;
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.cursor::after {
-		animation: none;
+	*,
+	*::before,
+	*::after {
+		animation: none !important;
+		transition: none !important;
 	}
 }
