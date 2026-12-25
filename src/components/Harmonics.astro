@@ -1,6 +1,6 @@
 ---
 /* Hero display: a bundle of drifting waves that lock into phase around one point.
-   The point rests right of centre and follows the pointer. Decorative only. */
+   The point rests right of centre and follows the mouse, or a finger on the waves. Decorative only. */
 ---
 
 <div class="harmonics" aria-hidden="true">
@@ -102,7 +102,26 @@
 		hero.addEventListener('pointermove', (e) => {
 			if (e.pointerType === 'mouse') target = e.clientX / w;
 		});
-		hero.addEventListener('pointerleave', () => (target = REST));
+		hero.addEventListener('pointerleave', (e) => {
+			if (e.pointerType === 'mouse') target = REST;
+		});
+
+		// Touch: tap or drag sideways on the waves; they linger, then drift back.
+		let release = 0;
+		const follow = (e: PointerEvent) => {
+			if (e.pointerType === 'mouse') return;
+			clearTimeout(release);
+			target = e.clientX / w;
+		};
+		const letGo = (e: PointerEvent) => {
+			if (e.pointerType === 'mouse') return;
+			clearTimeout(release);
+			release = window.setTimeout(() => (target = REST), 1200);
+		};
+		canvas.addEventListener('pointerdown', follow);
+		canvas.addEventListener('pointermove', follow);
+		canvas.addEventListener('pointerup', letGo);
+		canvas.addEventListener('pointercancel', letGo);
 	}
 </script>
 
@@ -119,5 +138,6 @@
 		inset: 0;
 		width: 100%;
 		height: 100%;
+		touch-action: pan-y; /* sideways drags are ours, vertical still scrolls */
 	}
 </style>
