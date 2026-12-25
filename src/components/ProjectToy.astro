@@ -1,0 +1,43 @@
+---
+/* Makes a project's drawing playable. Decorative: the still drawing underneath is what
+   shows without scripts, and everything it does is a bonus on top of the card's link. */
+interface Props {
+	name: string;
+	dark?: boolean | undefined;
+}
+const { name, dark } = Astro.props;
+---
+
+<canvas class="toy" data-toy={name} data-ink={dark ? 'dark' : undefined} aria-hidden="true"></canvas>
+
+<script>
+	import { mount } from '../lib/toy';
+	import { toys } from '../lib/toys';
+
+	for (const canvas of document.querySelectorAll<HTMLCanvasElement>('canvas.toy')) {
+		const Toy = toys[canvas.dataset.toy ?? ''];
+		if (Toy) mount(canvas, new Toy());
+	}
+</script>
+
+<style>
+	canvas {
+		display: none;
+		position: absolute;
+		inset: 0;
+		z-index: 1; /* above the card's link, so playing never navigates */
+		width: 100%;
+		height: 100%;
+		touch-action: pan-y;
+		cursor: grab;
+	}
+	canvas:active {
+		cursor: grabbing;
+	}
+	canvas.on {
+		display: block;
+	}
+	:global(.art:has(canvas.on) .wire) {
+		visibility: hidden;
+	}
+</style>

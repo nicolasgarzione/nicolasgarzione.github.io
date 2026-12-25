@@ -28,14 +28,14 @@ const squint = (): Stroke[] => [
 ];
 
 /** One looping pen stroke that thins as the ink runs out. */
+export const smidgeCurve = (t: number): Pt => [
+	14 + 212 * t + 20 * sin(t * 8 * PI),
+	60 - 40 * cos(t * 8 * PI) * (1 - 0.55 * t),
+];
 const smidge = (): Stroke[] => {
-	const f = (t: number): Pt => [
-		14 + 212 * t + 20 * sin(t * 8 * PI),
-		60 - 40 * cos(t * 8 * PI) * (1 - 0.55 * t),
-	];
 	const n = 36;
 	return range(n).map((i) => ({
-		d: plot(6, (t) => f((i + t) / n)),
+		d: plot(6, (t) => smidgeCurve((i + t) / n)),
 		w: 9 * (1 - i / n) + 0.8,
 	}));
 };

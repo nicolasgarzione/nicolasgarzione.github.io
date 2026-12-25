@@ -125,6 +125,55 @@ h2 {
 	}
 }
 
+/* Full sync: a band of light runs down the screen and the lettering answers */
+body::after {
+	content: '';
+	position: fixed;
+	inset: 0 0 auto;
+	height: 45vh;
+	z-index: 9997;
+	pointer-events: none;
+	opacity: 0;
+	transform: translateY(-100%);
+	background: linear-gradient(transparent, rgba(92, 255, 176, 0.28) 92%, #c9ffe6);
+}
+@media (prefers-reduced-motion: no-preference) {
+	.synced body::after {
+		animation: sweep 1.5s cubic-bezier(0.4, 0, 0.7, 1);
+	}
+	.synced h1 {
+		animation: answer 7s ease-out;
+	}
+	.synced .btn:first-child {
+		animation: beckon 1s 1.2s ease-in-out 5 alternate;
+	}
+}
+@keyframes sweep {
+	from {
+		opacity: 1;
+	}
+	to {
+		opacity: 1;
+		transform: translateY(230%);
+	}
+}
+@keyframes answer {
+	5%,
+	70% {
+		color: #d6ffeb;
+		text-shadow:
+			0 0 0.06em rgba(92, 255, 176, 0.8),
+			0 0 0.35em rgba(92, 255, 176, 0.6);
+	}
+}
+@keyframes beckon {
+	to {
+		background: var(--mint);
+		border-color: var(--mint);
+		box-shadow: 0 0 2rem rgba(92, 255, 176, 0.6);
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,

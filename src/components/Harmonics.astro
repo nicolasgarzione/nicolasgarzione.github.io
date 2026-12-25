@@ -1,6 +1,8 @@
 ---
 /* Hero display: a bundle of drifting waves that lock into phase around one point.
-   The point rests right of centre and follows the mouse, or a finger on the waves. Decorative only. */
+   The point rests right of centre and follows the mouse, or a finger on the waves.
+   Stay on the mint wave and the lock spreads; hold it to the end and the page wakes up
+   (a 'sync' event the project drawings listen for). Decorative only. */
 ---
 
 <div class="harmonics" aria-hidden="true">
@@ -17,6 +19,10 @@
 		const still = matchMedia('(prefers-reduced-motion: reduce)');
 		let w = 0;
 		let h = 0;
+		let sync = 0; // 0…1, how far the lock has spread
+		let held = 0; // seconds of full sync left to enjoy
+		let touch: { x: number; y: number; r: number } | null = null;
+		let before = 0;
 		let lock = REST;
 		let target = REST;
 		let visible = true;
@@ -27,7 +33,9 @@
 			const mid = h / 2;
 			const amp = h * 0.36;
 			const waves = Math.max(2.2, w / 330);
-			const spread = Math.min(0.24, 150 / w + 0.08);
+			const near = Math.min(0.24, 150 / w + 0.08);
+			const spread = near + sync * sync * 1.6;
+			const height = (u: number) => Math.sin(u * waves * Math.PI * 2 - t * 0.7);
 
 			ctx.globalCompositeOperation = 'source-over';
 			ctx.clearRect(0, 0, w, h);
@@ -56,29 +64,64 @@
 				for (let x = -4; x <= w + 4; x += 4) {
 					const u = x / w;
 					const d = (u - lock) / spread;
-					const apart = lead ? 0 : 1 - Math.exp(-d * d);
+					const apart = lead ? 0 : (1 - Math.exp(-d * d)) * (1 - sync ** 4);
 					const phase = u * waves * Math.PI * 2 - t * 0.7;
 					const y =
 						Math.sin(phase + apart * (k * 4.2 + 0.7 * Math.sin(t * 0.31 + i * 1.9))) *
 						(1 - apart * (0.3 + 0.38 * Math.sin(i * 2.4 + t * 0.23)));
 					path.lineTo(x, mid + y * amp);
 				}
-				const rgb = lead ? '92,255,176' : i % 3 === 1 ? '255,58,30' : '255,130,32';
+				const rgb = lead || held > 0 ? '92,255,176' : i % 3 === 1 ? '255,58,30' : '255,130,32';
 				for (const [width, alpha] of [[13, 0.05], [6, 0.11], [lead ? 2.6 : 1.6, lead ? 1 : 0.8]] as const) {
 					ctx.lineWidth = width;
 					ctx.strokeStyle = `rgba(${rgb},${alpha})`;
 					ctx.stroke(path);
 				}
 			}
+
+			// Under the finger: a marker on the mint wave, closing as the sync builds
+			if (touch && !still.matches) {
+				const y = mid + height(touch.x / w) * amp;
+				ctx.strokeStyle = 'rgba(92,255,176,.3)';
+				ctx.lineWidth = 3;
+				ctx.beginPath();
+				ctx.arc(touch.x, y, touch.r, 0, Math.PI * 2);
+				ctx.stroke();
+				ctx.strokeStyle = 'rgb(92,255,176)';
+				ctx.beginPath();
+				ctx.arc(touch.x, y, touch.r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * sync);
+				ctx.stroke();
+			}
 		};
 
 		const loop = (ms: number) => {
+			const dt = Math.min((ms - before) / 1000, 0.05);
+			before = ms;
 			lock += (target - lock) * 0.045;
+			if (held > 0) {
+				held -= dt;
+				if (held <= 0) sync = 0.6;
+			} else {
+				const waves = Math.max(2.2, w / 330);
+				const on =
+					touch &&
+					Math.abs(touch.y - h / 2 - Math.sin((touch.x / w) * waves * Math.PI * 2 - (ms / 1000) * 0.7) * h * 0.36) <
+						Math.max(34, h * 0.13);
+				sync = Math.max(0, Math.min(1, sync + (on ? dt / 4.5 : -dt / 3)));
+				if (sync === 1) {
+					held = 7;
+					document.documentElement.classList.add('synced');
+					setTimeout(() => document.documentElement.classList.remove('synced'), 7000);
+					dispatchEvent(new Event('sync'));
+				}
+			}
 			draw(ms);
 			frame = visible && !still.matches ? requestAnimationFrame(loop) : 0;
 		};
 		const start = () => {
-			if (!frame) frame = requestAnimationFrame(loop);
+			if (frame) return;
+			before = performance.now();
+			frame = requestAnimationFrame(loop);
 		};
 
 		new ResizeObserver(() => {
@@ -106,15 +149,26 @@
 			if (e.pointerType === 'mouse') target = REST;
 		});
 
+		const spot = (e: PointerEvent) => {
+			const r = canvas.getBoundingClientRect();
+			touch = { x: e.clientX - r.left, y: e.clientY - r.top, r: e.pointerType === 'mouse' ? 20 : 44 };
+		};
+		canvas.addEventListener('pointermove', (e) => {
+			if (e.pointerType === 'mouse') spot(e);
+		});
+		canvas.addEventListener('pointerleave', () => (touch = null));
+
 		// Touch: tap or drag sideways on the waves; they linger, then drift back.
 		let release = 0;
 		const follow = (e: PointerEvent) => {
 			if (e.pointerType === 'mouse') return;
 			clearTimeout(release);
 			target = e.clientX / w;
+			spot(e);
 		};
 		const letGo = (e: PointerEvent) => {
 			if (e.pointerType === 'mouse') return;
+			touch = null;
 			clearTimeout(release);
 			release = window.setTimeout(() => (target = REST), 1200);
 		};
