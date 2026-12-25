@@ -1,7 +1,7 @@
 /* The playable project drawings. Each one rests as its still drawing. */
 import { AXLE_Y, Balancer, ROD, WHEEL } from './balance';
 import { MINT, RED, clamp, curve, mix, oval, segment, type Pen, type Pt, type Toy } from './toy';
-import { smidgeCurve } from './wires';
+import { FLOOR, HOME, SHELF, cat, smidgeCurve, vase } from './wires';
 
 const { PI, sin, cos, abs, hypot, sign } = Math;
 const TAU = PI * 2;
@@ -92,6 +92,191 @@ export class Balance implements Toy {
 	wake() {
 		// Catches one, catches another, then gets flattened and stands back up
 		this.act = [[0.35, 1], [1.7, -1], [3.1, 1], [3.25, 1]];
+	}
+}
+
+/* ---------- Pounce: pull the cat back and let go, or tap; the vase never wins ---------- */
+export class Pouncer implements Toy {
+	half = 120;
+	private static G = 420;
+	private x = HOME;
+	private y = 0; // height of its feet above the floor
+	private vx = 0;
+	private vy = 0;
+	private turn = 0;
+	private mode: 'sit' | 'aim' | 'fly' | 'guilty' | 'back' = 'sit';
+	private pull = { x: 0, y: 0 };
+	private from: Pt = { x: 0, y: 0 };
+	private clock = 0;
+	private squash = 0;
+	private broken = false;
+	private fresh = 1; // the next vase settling onto the shelf
+	private since = 0; // since the smash
+	private bits: { x: number; y: number; vx: number; vy: number; a: number; w: number; r: number }[] = [];
+
+	get busy() {
+		return this.mode !== 'sit' || this.broken || this.fresh < 1 || this.squash > 0.01;
+	}
+	get grabby() {
+		return this.mode === 'aim';
+	}
+	private leap(vx: number, vy: number) {
+		[this.vx, this.vy] = [vx, vy];
+		this.mode = 'fly';
+		this.clock = this.turn = 0;
+	}
+	private best() {
+		// Just enough to arrive at the vase in half a second
+		const t = 0.5;
+		this.leap((SHELF.x - HOME) / t, (FLOOR - SHELF.y - 8 + (Pouncer.G * t * t) / 2) / t);
+	}
+	private smash() {
+		this.broken = true;
+		this.since = 0;
+		this.vx *= 0.35;
+		this.bits = Array.from({ length: 16 }, (_, i) => ({
+			x: SHELF.x + 10 * cos(i * 2.4),
+			y: SHELF.y - 20 + 16 * sin(i * 1.7),
+			vx: 110 * cos(i * 2.4) + 50 * sign(this.vx),
+			vy: -60 - 110 * abs(sin(i * 1.3)),
+			a: i,
+			w: 9 * sin(i * 5 + 1),
+			r: 3 + (i % 3) * 2,
+		}));
+	}
+	step(dt: number) {
+		this.clock += dt;
+		this.squash = Math.max(0, this.squash - dt * 4);
+		if (this.mode === 'fly' || this.mode === 'back') {
+			this.x += this.vx * dt;
+			this.vy -= Pouncer.G * dt;
+			this.y += this.vy * dt;
+			if (this.mode === 'fly') {
+				this.turn += dt * (this.broken ? 13 : 1.5) * sign(this.vx || 1);
+				if (!this.broken && this.fresh === 1 && abs(this.x - SHELF.x) < 26 && abs(FLOOR - this.y - 14 - (SHELF.y - 18)) < 32)
+					this.smash();
+				if (abs(this.x) > this.half - 14) {
+					this.x = clamp(this.x, 14 - this.half, this.half - 14);
+					this.vx *= -0.5;
+				}
+			}
+			if (this.y <= 0 && this.vy < 0) {
+				this.y = this.turn = 0;
+				this.squash = 1;
+				if (this.mode === 'back') this.x = HOME;
+				this.mode = this.mode === 'back' ? 'sit' : 'guilty';
+				this.clock = 0;
+			}
+		} else if (this.mode === 'guilty' && this.clock > 0.9) {
+			this.mode = 'back';
+			this.vy = 150;
+			this.vx = (HOME - this.x) / ((2 * this.vy) / Pouncer.G);
+		}
+		if (this.broken) {
+			this.since += dt;
+			for (const b of this.bits) {
+				b.vy += Pouncer.G * dt;
+				b.x += b.vx * dt;
+				b.y += b.vy * dt;
+				b.a += b.w * dt;
+				if (b.y > FLOOR - 2) {
+					b.y = FLOOR - 2;
+					b.vy *= -0.3;
+					b.vx *= 0.6;
+					b.w *= 0.6;
+				}
+			}
+			if (this.since > 2.6) {
+				this.broken = false;
+				this.bits = [];
+				this.fresh = 0;
+			}
+		} else this.fresh = Math.min(1, this.fresh + dt * 2.5);
+	}
+	private speed() {
+		return [this.pull.x * 4.6, this.pull.y * 4.6 + 60] as const;
+	}
+	draw(pen: Pen) {
+		const { ctx, half, rgb } = pen;
+		const at = (x: number, y: number, f: () => void, turn = 0, sx = 1, sy = 1) => {
+			ctx.save();
+			ctx.translate(x, y);
+			ctx.rotate(turn);
+			ctx.scale(sx, sy);
+			f();
+			ctx.restore();
+		};
+		pen.line(segment(8 - half, FLOOR, half - 8, FLOOR));
+		pen.line(segment(SHELF.x - SHELF.half, SHELF.y, SHELF.x + SHELF.half, SHELF.y), 4);
+		if (!this.broken) {
+			const drop = (1 - this.fresh) ** 2;
+			at(SHELF.x, SHELF.y - 2 - 40 * drop, () => pen.line(new Path2D(vase), 2, 1 - drop));
+		} else {
+			const fade = clamp((2.6 - this.since) * 2, 0, 1);
+			for (const b of this.bits)
+				at(b.x, b.y, () => pen.line(new Path2D(`M${-b.r} ${b.r}L0 ${-b.r}L${b.r} ${b.r * 0.6}Z`), 1.4, fade), b.a);
+			const up = Math.min(1, this.since * 2.5);
+			ctx.font = '800 17px sans-serif';
+			ctx.textAlign = 'center';
+			ctx.fillStyle = `rgba(${rgb.join()},${fade})`;
+			ctx.fillText('$3,800', SHELF.x, SHELF.y - 12 - 24 * up);
+		}
+		if (this.mode === 'aim') {
+			const [vx, vy] = this.speed();
+			for (let i = 1; i < 9; i++) {
+				const t = i * 0.055;
+				pen.fill(oval(this.x + vx * t, FLOOR - 20 - vy * t + (Pouncer.G * t * t) / 2, 2.6 - i * 0.15, 2.6 - i * 0.15), 0.9);
+			}
+		}
+		const eyes = (x: number, y: number, r: number, look: number) => {
+			for (const k of [-5, 5]) {
+				pen.fill(oval(x + k, y, r, r), 1, [255, 214, 90]);
+				pen.fill(oval(x + k + look, y, r * 0.42, r * 0.7), 1);
+			}
+		};
+		if (this.mode === 'fly' || this.mode === 'back') {
+			// All four legs out, and not a thought in its head
+			const kick = sin(this.clock * 38) * 3;
+			at(this.x, FLOOR - this.y - 16, () => {
+				for (const [x, k] of [[-13, -9], [-8, -2], [11, 3], [15, 10]] as const)
+					pen.line(segment(x, 3, x + k + kick * sign(k), 19), 5);
+				pen.line(new Path2D('M-18 -3C-30 -6 -32 -18 -42 -17'), 5);
+				pen.fill(oval(0, 0, 22, 9.5), 1);
+				at(17, 43, () => {
+					pen.fill(new Path2D(cat.head), 1);
+					pen.fill(new Path2D(cat.ears), 1);
+					eyes(6, -55, 4.4, 0);
+				});
+			}, this.turn, this.mode === 'back' ? -1 : 1);
+			return;
+		}
+		const crouch = this.mode === 'aim' ? Math.min(1, hypot(this.pull.x, this.pull.y) / 60) : 0;
+		const flat = this.squash * 0.3 * abs(cos(this.squash * 9)) + crouch * 0.28;
+		const guilty = this.mode === 'guilty';
+		at(this.x - crouch * 7, FLOOR, () => {
+			pen.line(new Path2D(cat.tail), 5);
+			for (const part of [cat.body, cat.head, cat.ears]) {
+				pen.fill(new Path2D(part), 1);
+				pen.line(new Path2D(part), 1.4);
+			}
+			eyes(5.5, -55, guilty ? 4.8 : 3.2, guilty ? 0 : 1);
+		}, 0, 1 + flat * 0.5, 1 - flat);
+	}
+	down(p: Pt) {
+		if (this.mode !== 'sit') return;
+		this.mode = 'aim';
+		this.from = p;
+		this.pull = { x: 0, y: 0 };
+	}
+	move(p: Pt) {
+		if (this.mode === 'aim') this.pull = { x: clamp(this.from.x - p.x, -40, 75), y: clamp(p.y - this.from.y, 0, 60) };
+	}
+	up(_: Pt, tap: boolean) {
+		if (this.mode === 'aim') this.leap(...this.speed());
+		else if (tap && this.mode === 'sit') this.best();
+	}
+	wake() {
+		if (this.mode === 'sit') this.best();
 	}
 }
 
@@ -872,6 +1057,7 @@ export class Linkage implements Toy {
 }
 
 export const toys: Record<string, new () => Toy> = {
+	Pounce: Pouncer,
 	Squint: Eye,
 	Smidge: Ink,
 	'autonomous-race-car': Corridor,

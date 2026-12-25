@@ -18,6 +18,16 @@ const projects: {
 	code?: string; // source link, when the main link goes elsewhere
 }[] = [
 	{
+		name: 'Pounce',
+		year: '2026',
+		lang: 'RUST',
+		blurb:
+			'You are a very bad cat in a very nice apartment, and the owner is asleep next door. A 3D slingshot game with real physics, built to run fast on a phone.',
+		href: '/pounce/',
+		linkText: 'PLAY',
+		button: true,
+	},
+	{
 		name: 'Squint',
 		year: '2026',
 		lang: 'TYPESCRIPT',
@@ -136,7 +146,7 @@ const projects: {
 							<div class="art">
 								<svg class="wire" viewBox="0 0 240 120" aria-hidden="true">
 									{wires[p.name]?.().map((s) => (
-										<path d={s.d} stroke-width={s.w ?? 1.4} opacity={s.o} />
+										<path d={s.d} stroke-width={s.w ?? 1.4} opacity={s.o} fill={s.f ? '#1a0a02' : undefined} />
 									))}
 								</svg>
 								<ProjectToy name={p.name} dark={p.button} />
@@ -463,10 +473,7 @@ const projects: {
 		--b: 4px;
 	}
 
-	/* The two playable ones are fully lit */
-	.solid {
-		grid-column: span 3;
-	}
+	/* The three playable ones are fully lit */
 	.solid .card-in {
 		background: var(--plate);
 		color: #1a0a02;
@@ -542,6 +549,9 @@ const projects: {
 	@media (max-width: 960px) {
 		.card {
 			grid-column: span 3;
+		}
+		.card:first-child {
+			grid-column: 1 / -1;
 		}
 	}
 	@media (max-width: 640px) {

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pounce</title>
+<meta name="claude:search" content="A 3D cat game for phones. Drag back and let go to send a lean black cat into an elegant apartment at night, smashing crystal, china and art while the owner sleeps next door. Every crash makes noise: stop in time and look innocent, or be caught and lose it all. Six puzzle levels with three stars each. A slingshot physics stealth game.">
+<meta name="description" content="A black cat, a beautiful apartment, a light sleeper.">
+<meta name="theme-color" content="#4d5066">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e9e0cf'/%3E%3Cpath d='M6 3l6 7h8l6-7 1 15c0 6-6 11-11 11S5 24 5 18z' fill='%23100f15'/%3E%3Cpath d='M8 15l6 3c-2 2-5 1-6-3zM24 15l-6 3c2 2 5 1 6-3z' fill='%23ffb21a'/%3E%3C/svg%3E">
+  <script type="module" crossorigin src="./assets/index-DyP1Bu6d.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-D9hJ5GCf.css">
+</head>
+<body>
+<canvas id="stage" tabindex="0" role="application" aria-label="A black cat facing a finely furnished wall. Arrow keys aim, space pounces, space in the air goes wild once, and Enter looks innocent."></canvas>
+<button id="start"><b>Pounce</b><span>The owner is asleep.<br>Try to keep it that way.</span><i>Sneak in</i><small>Best with sound on</small></button>
+<header id="top">
+  <div><h1 id="night">Pounce</h1><div id="tries"><div id="claws" role="img"></div><svg id="wild" viewBox="0 0 24 24" role="img" aria-label="Going wild, once a night"><path d="M12 12c0-2 3-2 3 .500 0 3.500-6.500 3.500-6.500-1C8.500 6 17 6 18.500 11.500 20 18 13 21.500 8 20 1.500 18 1.500 9 6 5"/></svg></div></div>
+  <div id="sum"><div id="count" role="status" aria-label="Damage">$0</div><div id="stars" aria-hidden="true"></div></div>
+  <button id="mute"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z"/><path class="on" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg></button>
+  <div id="line">
+    <div id="want" role="status"></div>
+    <div id="ear"><span id="sleep" role="status">Fast asleep</span><i><b id="bar"></b></i><span id="cover"></span></div>
+  </div>
+</header>
+<svg id="here" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M4 5h16l-8 12Z"/></svg>
+<div id="tags"></div>
+<p id="tip" role="status"></p>
+<button id="stay" hidden>Look innocent</button>
+<section id="over" hidden>
+  <h2 id="title"></h2>
+  <div id="won" role="img"></div>
+  <ul id="bill"></ul>
+  <p id="best"></p>
+  <div id="go"><button id="again">Try again</button><button id="next">Next night</button></div>
+  <div id="levels"></div>
+  <details><summary>Speed</summary><pre id="speed"></pre></details>
+</section>
+<p id="oops" hidden>Pounce could not start. Please reload the page.</p>
+<script>
+  // Outside the module, so it still works if the module fails.
+  const oops = () => { if (!document.body.classList.contains("ready")) document.getElementById("oops").hidden = false; };
+  addEventListener("error", oops);
+  addEventListener("unhandledrejection", oops);
+</script>
+</body>
+</html>

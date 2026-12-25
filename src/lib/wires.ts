@@ -5,6 +5,7 @@ export interface Stroke {
 	d: string;
 	w?: number; // stroke width
 	o?: number; // opacity
+	f?: boolean; // filled in
 }
 
 type Pt = [number, number];
@@ -39,6 +40,29 @@ const smidge = (): Stroke[] => {
 		w: 9 * (1 - i / n) + 0.8,
 	}));
 };
+
+/** A black cat sitting next to somebody's vase. Its parts stand on 0, 0. */
+export const cat = {
+	body: 'M-16 0C-28 -3 -25 -22 -14 -33C-8 -39 -5 -42 -4 -50L13 -50C13 -36 13 -20 14 -3L19 -3L19 0Z',
+	head: 'M-6 -55C-6 -63 0 -66 5 -66C11 -66 17 -63 17 -55C17 -48 11 -45 5 -45C0 -45 -6 -48 -6 -55Z',
+	ears: 'M-6 -56L-7 -78L4 -65ZM7 -65L18 -78L17 -56Z',
+	tail: 'M-17 -3C-34 0 -42 -10 -35 -22',
+};
+export const vase =
+	'M-6 0L6 0C8 -6 14 -12 13 -20C12 -27 5 -28 5 -33L8 -37L-8 -37L-5 -33C-5 -28 -12 -27 -13 -20C-14 -12 -8 -6 -6 0Z';
+export const FLOOR = 114;
+export const SHELF = { x: 64, y: 72, half: 30 };
+export const HOME = -58;
+/** Moves a drawing made of M, C and L to another place. */
+const shift = (d: string, dx: number, dy: number) =>
+	d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => `${+x + dx} ${+y + dy}`);
+const pounce = (): Stroke[] => [
+	{ d: line([[8, FLOOR], [232, FLOOR]]) },
+	{ d: line([[120 + SHELF.x - SHELF.half, SHELF.y], [120 + SHELF.x + SHELF.half, SHELF.y]]), w: 4 },
+	{ d: shift(vase, 120 + SHELF.x, SHELF.y - 2), w: 2 },
+	{ d: shift(cat.tail, 120 + HOME, FLOOR), w: 5 },
+	...[cat.body, cat.head, cat.ears].map((d) => ({ d: shift(d, 120 + HOME, FLOOR), f: true })),
+];
 
 /** Looking down a bending corridor. */
 const corridor = (): Stroke[] => {
@@ -138,6 +162,7 @@ const linkage = (): Stroke[] =>
 	}));
 
 export const wires: Record<string, () => Stroke[]> = {
+	Pounce: pounce,
 	Squint: squint,
 	Smidge: smidge,
 	'autonomous-race-car': corridor,
