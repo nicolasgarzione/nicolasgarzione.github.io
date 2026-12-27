@@ -280,7 +280,7 @@ export class Pouncer implements Toy {
 	}
 }
 
-/* ---------- What Did It Cost?: drag to roll the price; tap to ring one up ---------- */
+/* ---------- Price: drag to roll the price; tap to ring one up ---------- */
 export class PriceTag implements Toy {
 	half = 120;
 	private price = 0; // 0 while the tag still says ???
@@ -1134,7 +1134,7 @@ export class Linkage implements Toy {
 }
 
 export const toys: Record<string, new () => Toy> = {
-	'What Did It Cost?': PriceTag,
+	Price: PriceTag,
 	Pounce: Pouncer,
 	Squint: Eye,
 	Smidge: Ink,

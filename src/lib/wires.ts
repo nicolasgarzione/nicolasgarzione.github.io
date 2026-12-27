@@ -204,7 +204,7 @@ const linkage = (): Stroke[] =>
 	}));
 
 export const wires: Record<string, () => Stroke[]> = {
-	'What Did It Cost?': price,
+	Price: price,
 	Pounce: pounce,
 	Squint: squint,
 	Smidge: smidge,
