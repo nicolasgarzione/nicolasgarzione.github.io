@@ -11,8 +11,8 @@
 <meta name="description" content="Five things. 20 seconds each. Guess what they cost.">
 <meta property="og:title" content="What Did It Cost?">
 <meta property="og:description" content="Five things. 20 seconds each. Guess what they cost.">
-  <script type="module" crossorigin src="./assets/index-Cgj-a1M3.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Bkq_kVOe.css">
+  <script type="module" crossorigin src="./assets/index-RPdhR79C.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-B1O-C7Ry.css">
 </head>
 <body>
 <main id="home" hidden>
@@ -56,6 +56,8 @@
 <main id="score" hidden>
   <p class="top"><span id="roundname"></span></p>
   <h2 id="total" tabindex="-1"></h2>
+  <p id="standing" role="status"></p>
+  <form id="join" hidden><label for="name">Put your name on today’s board</label><div><input id="name" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Nickname"><button class="go">Add me</button></div><p id="joinerror" role="alert"></p></form>
   <ol id="recap"></ol>
   <p id="timing"></p>
   <div class="foot">
@@ -64,6 +66,13 @@
     <button id="tohome" class="plain">Back to start</button>
   </div>
 </main>
+<section id="board">
+  <h2>Today’s board</h2>
+  <div id="tabs"></div>
+  <p id="boardnote" role="status"></p>
+  <ol id="rows"></ol>
+  <p class="small">Your name, guesses and scores are saved. Names and scores are public. The board starts fresh every day.</p>
+</section>
 <noscript>This game needs JavaScript.</noscript>
 </body>
 </html>
