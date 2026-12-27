@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23ffd400'/%3E%3Cpath d='M8 2v12M11 5q-1-1.500-3-1.500T5 5.700 8 8t3 2.300-3 2.200T5 11' fill='none' stroke='%23111' stroke-width='1.600'/%3E%3C/svg%3E">
+<title>What Did It Cost?</title>
+<meta name="description" content="Five things. 20 seconds each. Guess what they cost.">
+<meta property="og:title" content="What Did It Cost?">
+<meta property="og:description" content="Five things. 20 seconds each. Guess what they cost.">
+  <script type="module" crossorigin src="./assets/index-Cgj-a1M3.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Bkq_kVOe.css">
+</head>
+<body>
+<main id="home" hidden>
+  <h1>What did it cost?</h1>
+  <p>Five things. 20 seconds each. Guess what they cost.</p>
+  <div class="foot">
+    <p id="played"></p>
+    <button id="start" class="go">Start</button>
+    <button id="untimed" class="plain">Play without a timer</button>
+  </div>
+</main>
+
+<main id="guess" hidden>
+  <div id="clock" aria-hidden="true"><i></i></div>
+  <p class="top"><span class="count"></span><b id="secs"></b></p>
+  <div id="ask"><h2 class="name" tabindex="-1"></h2><p class="context"></p></div>
+  <div id="entry"><p id="amount" class="price"></p><p id="words"></p></div>
+  <div id="pad">
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+    <button data-k="." aria-label="point">.</button><button data-k="0">0</button><button data-k="back" aria-label="delete"><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M9 2h16v16H9L2 10zM13.500 6.500l7 7m0-7l-7 7"/></svg></button>
+    <button data-k="k" class="size" aria-pressed="false">thousand</button><button data-k="m" class="size" aria-pressed="false">million</button><button data-k="b" class="size" aria-pressed="false">billion</button>
+  </div>
+  <button id="lock" class="go">Lock it in</button>
+</main>
+
+<main id="reveal" hidden>
+  <p class="top"><span class="count"></span><span id="sofar"></span></p>
+  <div id="answer">
+    <h2 class="name" tabindex="-1"></h2><p class="context"></p>
+    <p id="price" class="price" aria-hidden="true"></p>
+    <p id="pricewords"></p>
+    <div id="result"><p id="pts"></p><p id="off"></p><p id="said"></p></div>
+  </div>
+  <div id="after"><p id="line"></p><a id="source" target="_blank" rel="noopener"></a></div>
+  <button id="next" class="go">Next</button>
+  <p id="speak" class="sr" role="status"></p>
+</main>
+
+<main id="score" hidden>
+  <p class="top"><span id="roundname"></span></p>
+  <h2 id="total" tabindex="-1"></h2>
+  <ol id="recap"></ol>
+  <p id="timing"></p>
+  <div class="foot">
+    <button id="again" class="go"></button>
+    <button id="share" class="second">Share</button>
+    <button id="tohome" class="plain">Back to start</button>
+  </div>
+</main>
+<noscript>This game needs JavaScript.</noscript>
+</body>
+</html>
