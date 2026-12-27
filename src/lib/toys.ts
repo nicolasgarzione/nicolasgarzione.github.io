@@ -1,7 +1,7 @@
 /* The playable project drawings. Each one rests as its still drawing. */
 import { AXLE_Y, Balancer, ROD, WHEEL } from './balance';
 import { MINT, RED, clamp, curve, mix, oval, segment, type Pen, type Pt, type Toy } from './toy';
-import { FLOOR, HOME, SHELF, cat, smidgeCurve, vase } from './wires';
+import { FLOOR, HOME, SHELF, TAG, cat, numerals, smidgeCurve, tag, vase } from './wires';
 
 const { PI, sin, cos, abs, hypot, sign } = Math;
 const TAU = PI * 2;
@@ -277,6 +277,83 @@ export class Pouncer implements Toy {
 	}
 	wake() {
 		if (this.mode === 'sit') this.best();
+	}
+}
+
+/* ---------- What Did It Cost?: drag to roll the price; tap to ring one up ---------- */
+export class PriceTag implements Toy {
+	half = 120;
+	private price = 0; // 0 while the tag still says ???
+	private from = 1;
+	private goal = 0;
+	private run = 1; // the count-up, 0 to 1
+	private wait = 0;
+	private angle = 0;
+	private spin = 0;
+	private pop = 0;
+	private last: Pt | null = null;
+
+	get busy() {
+		return !!this.last || this.run < 1 || this.price > 0 || abs(this.angle) + abs(this.spin) > 0.004;
+	}
+	step(dt: number) {
+		if (this.run < 1) {
+			// Multiplies its way up, like the game's own reveal
+			this.run = Math.min(1, this.run + dt / 1.1);
+			this.price = this.from * (this.goal / this.from) ** (1 - (1 - this.run) ** 3);
+			if (this.run === 1) {
+				this.pop = 1;
+				this.spin += 1.1;
+				this.wait = 2.4;
+			}
+		} else if (!this.last && this.price && (this.wait -= dt) < 0) this.price = 0;
+		this.pop = Math.max(0, this.pop - dt * 4);
+		this.spin += (-90 * this.angle - 3.2 * this.spin) * dt;
+		this.angle = clamp(this.angle + this.spin * dt, -0.07, 0.07);
+	}
+	private get text() {
+		const p = this.price;
+		if (!p) return '$???';
+		return '$' + (p < 100 ? p.toFixed(2) : Math.round(p).toLocaleString('en-US'));
+	}
+	draw(pen: Pen) {
+		const { ctx } = pen;
+		const k = Math.min(1, pen.half / 120);
+		const text = this.text;
+		ctx.save();
+		ctx.translate(TAG.x * k, TAG.y);
+		ctx.rotate(this.angle);
+		ctx.scale(k, k);
+		pen.line(new Path2D(tag), 3);
+		pen.line(oval(6, 0, 5, 5), 2);
+		const h = Math.min(38, 226 / text.length) * (1 + this.pop * 0.12);
+		pen.line(new Path2D(numerals(text, 110, h / 2, h)), Math.max(2.4, h / 7.6));
+		ctx.restore();
+	}
+	private ring(goal: number) {
+		this.from = goal > 1000 ? 1 : goal / 1000;
+		this.goal = goal;
+		this.run = 0;
+	}
+	down(p: Pt) {
+		this.last = p;
+		this.run = 1;
+		if (!this.price) this.price = 20;
+	}
+	move(p: Pt) {
+		if (!this.last) return;
+		const dx = p.x - this.last.x;
+		this.price = clamp(this.price * Math.exp(dx * 0.075), 0.01, 999_999_999);
+		this.spin += dx * 0.02;
+		this.last = p;
+	}
+	up(_: Pt, tap: boolean) {
+		this.last = null;
+		this.wait = 2.4;
+		if (tap) this.ring(10 ** (Math.random() * 9.5 - 1));
+	}
+	wake() {
+		this.ring(10 ** (5 + Math.random() * 3));
 	}
 }
 
@@ -1057,6 +1134,7 @@ export class Linkage implements Toy {
 }
 
 export const toys: Record<string, new () => Toy> = {
+	'What Did It Cost?': PriceTag,
 	Pounce: Pouncer,
 	Squint: Eye,
 	Smidge: Ink,

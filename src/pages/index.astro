@@ -18,6 +18,16 @@ const projects: {
 	code?: string; // source link, when the main link goes elsewhere
 }[] = [
 	{
+		name: 'What Did It Cost?',
+		year: '2026',
+		lang: 'TYPESCRIPT',
+		blurb:
+			'All of Alaska. A space toilet. One banana. Guess what each one cost: five things, 20 seconds each, then see where you land on today’s leaderboard.',
+		href: '/what-did-it-cost/',
+		linkText: 'PLAY',
+		button: true,
+	},
+	{
 		name: 'Pounce',
 		year: '2026',
 		lang: 'RUST',
@@ -473,7 +483,10 @@ const projects: {
 		--b: 4px;
 	}
 
-	/* The three playable ones are fully lit */
+	/* The four playable ones are fully lit, two to a row */
+	.solid {
+		grid-column: span 3;
+	}
 	.solid .card-in {
 		background: var(--plate);
 		color: #1a0a02;
@@ -549,9 +562,6 @@ const projects: {
 	@media (max-width: 960px) {
 		.card {
 			grid-column: span 3;
-		}
-		.card:first-child {
-			grid-column: 1 / -1;
 		}
 	}
 	@media (max-width: 640px) {

@@ -64,6 +64,48 @@ const pounce = (): Stroke[] => [
 	...[cat.body, cat.head, cat.ears].map((d) => ({ d: shift(d, 120 + HOME, FLOOR), f: true })),
 ];
 
+/** Shop-sign numerals: seven strokes, lit as needed. Centred on x, standing on y. */
+const LIT: Record<string, string> = {
+	0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'gfabcd', $: 'afgcd', '?': 'abg',
+};
+export const numerals = (text: string, x: number, y: number, h: number): string => {
+	const w = h * 0.5;
+	const step = (c: string) => (c === ',' || c === '.' ? h * 0.3 : h * 0.76);
+	let left = x - [...text].reduce((sum, c) => sum + step(c), -h * 0.26) / 2;
+	let d = '';
+	const add = (x1: number, y1: number, x2: number, y2: number) => {
+		d += `M${(left + x1 * w).toFixed(1)} ${(y - y1 * h).toFixed(1)}L${(left + x2 * w).toFixed(1)} ${(y - y2 * h).toFixed(1)}`;
+	};
+	for (const c of text) {
+		if (c === '.') add(0.1, 0, 0.1, 0.02);
+		else if (c === ',') add(0.15, 0.04, 0, -0.14);
+		for (const s of LIT[c] ?? '') {
+			if (s === 'a') add(0, 1, 1, 1);
+			if (s === 'b') add(1, 1, 1, 0.5);
+			if (s === 'c') add(1, 0.5, 1, 0);
+			if (s === 'd') add(0, 0, 1, 0);
+			if (s === 'e') add(0, 0.5, 0, 0);
+			if (s === 'f') add(0, 1, 0, 0.5);
+			if (s === 'g') add(0, 0.5, 1, 0.5);
+		}
+		if (c === '$') add(0.5, 1.16, 0.5, -0.16);
+		if (c === '?') {
+			add(0.5, 0.5, 0.5, 0.28);
+			add(0.5, 0, 0.5, 0.02);
+		}
+		left += step(c);
+	}
+	return d;
+};
+/** A price tag hanging by its corner. Drawn around its hole at 0, 0. */
+export const TAG = { x: -96, y: 60 };
+export const tag = 'M-14 0L6 -40L204 -40L204 40L6 40Z';
+const price = (): Stroke[] => [
+	{ d: shift(tag, 120 + TAG.x, TAG.y), w: 3 },
+	{ d: ellipse(120 + TAG.x + 6, TAG.y, 5, 5), w: 2 },
+	{ d: numerals('$???', 120 + 14, TAG.y + 19, 38), w: 5 },
+];
+
 /** Looking down a bending corridor. */
 const corridor = (): Stroke[] => {
 	const frame = (z: number): Pt[] => {
@@ -162,6 +204,7 @@ const linkage = (): Stroke[] =>
 	}));
 
 export const wires: Record<string, () => Stroke[]> = {
+	'What Did It Cost?': price,
 	Pounce: pounce,
 	Squint: squint,
 	Smidge: smidge,
