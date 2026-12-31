@@ -1,0 +1,12 @@
+// Cloudflare settings: serve the built static site from dist/. No server code runs.
+// "name" must match the project name in the Cloudflare dashboard.
+{
+  "name": "nicolasgarzione",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+  },
+  // Needed if Cloudflare is ever asked to build branches other than main.
+  "previews": {},
+}

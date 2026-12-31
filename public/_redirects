@@ -1,0 +1,12 @@
+# Read by Cloudflare only; GitHub Pages ignores this file.
+# The games stay on github.io, where players' saved progress and the scoreboards' allowed address are.
+/price https://nicolasgarzione.github.io/price/
+/price/* https://nicolasgarzione.github.io/price/:splat
+/pounce https://nicolasgarzione.github.io/pounce/
+/pounce/* https://nicolasgarzione.github.io/pounce/:splat
+/squint https://nicolasgarzione.github.io/squint/
+/squint/* https://nicolasgarzione.github.io/squint/:splat
+/smidge https://nicolasgarzione.github.io/smidge/
+/smidge/* https://nicolasgarzione.github.io/smidge/:splat
+/what-did-it-cost https://nicolasgarzione.github.io/price/
+/what-did-it-cost/* https://nicolasgarzione.github.io/price/
