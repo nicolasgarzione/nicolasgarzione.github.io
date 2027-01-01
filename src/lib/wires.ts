@@ -106,6 +106,46 @@ const price = (): Stroke[] => [
 	{ d: numerals('$???', 120 + 14, TAG.y + 19, 38), w: 5 },
 ];
 
+/** Things to name, each in exactly seven strokes, vaguest first. Drawn around 0, 0. */
+export const NAMES: { strokes: string[]; eyes: [number, number][] }[] = [
+	{
+		// An umbrella
+		strokes: [
+			'M0 -8L0 30', 'M0 30C0 44 -17 44 -17 31', 'M0 -42L0 -48',
+			'M-50 -8C-42 -16 -25 -16 -17 -8', 'M17 -8C25 -16 42 -16 50 -8', 'M-17 -8C-9 -16 9 -16 17 -8',
+			'M-50 -8C-46 -31 -24 -42 0 -42C24 -42 46 -31 50 -8',
+		],
+		eyes: [[-9, -26], [9, -26]],
+	},
+	{
+		// A toaster
+		strokes: [
+			'M-34 40L-34 45M34 40L34 45', 'M46 2L55 2L55 12L46 12', 'M-20 -18L20 -18', 'M-46 24L46 24',
+			'M-46 -4C-46 -14 -41 -18 -32 -18L32 -18C41 -18 46 -14 46 -4', 'M-46 -4L-46 40L46 40L46 -4',
+			'M-19 -18L-19 -33C-28 -37 -24 -48 -14 -48L14 -48C24 -48 28 -37 19 -33L19 -18',
+		],
+		eyes: [[-13, 5], [13, 5]],
+	},
+	{
+		// A ghost
+		strokes: [
+			'M-32 38C-27 48 -16 48 -11 38', 'M-11 38C-6 48 6 48 11 38', 'M11 38C16 48 27 48 32 38',
+			'M-32 38L-32 -12', 'M32 38L32 -12', 'M-4 2C-4 9 4 9 4 2C4 -3 -4 -3 -4 2', 'M-32 -12C-32 -56 32 -56 32 -12',
+		],
+		eyes: [[-12, -14], [12, -14]],
+	},
+];
+/** One slot for each clue. */
+export const SLOT = { y: 112, gap: 15, w: 9 };
+const nameIt = (): Stroke[] => [
+	...NAMES[0]!.strokes.map((d, i) => ({ d: shift(d, 120, 52), w: 4, o: i < 3 ? 1 : 0.16 })),
+	...range(7).map((i) => ({
+		d: line([[120 + (i - 3) * SLOT.gap - SLOT.w / 2, SLOT.y], [120 + (i - 3) * SLOT.gap + SLOT.w / 2, SLOT.y]]),
+		w: 4,
+		o: i < 3 ? 1 : 0.25,
+	})),
+];
+
 /** Looking down a bending corridor. */
 const corridor = (): Stroke[] => {
 	const frame = (z: number): Pt[] => {
@@ -204,6 +244,7 @@ const linkage = (): Stroke[] =>
 	}));
 
 export const wires: Record<string, () => Stroke[]> = {
+	'Name It': nameIt,
 	Price: price,
 	Pounce: pounce,
 	Squint: squint,

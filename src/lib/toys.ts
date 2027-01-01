@@ -1,7 +1,7 @@
 /* The playable project drawings. Each one rests as its still drawing. */
 import { AXLE_Y, Balancer, ROD, WHEEL } from './balance';
 import { MINT, RED, clamp, curve, mix, oval, segment, type Pen, type Pt, type Toy } from './toy';
-import { FLOOR, HOME, SHELF, TAG, cat, numerals, smidgeCurve, tag, vase } from './wires';
+import { FLOOR, HOME, NAMES, SHELF, SLOT, TAG, cat, numerals, smidgeCurve, tag, vase } from './wires';
 
 const { PI, sin, cos, abs, hypot, sign } = Math;
 const TAU = PI * 2;
@@ -354,6 +354,123 @@ export class PriceTag implements Toy {
 	}
 	wake() {
 		this.ring(10 ** (5 + Math.random() * 3));
+	}
+}
+
+/* ---------- Name It: every tap is one more clue; the seventh brings it to life ---------- */
+export class Mystery implements Toy {
+	half = 120;
+	private static SHAPES = NAMES.map((n) => n.strokes.map((d) => new Path2D(d)));
+	private which = 0;
+	private shown = 3; // clues so far
+	private land = 1; // the newest clue dropping in, 0 to 1
+	private alive = 0; // seconds since it was finished
+	private fade = 0;
+	private auto = 0; // countdown to the next clue when playing by itself
+	private pulled = 0;
+	private last: Pt | null = null;
+	private look = 0;
+
+	get busy() {
+		return !!this.last || this.land < 1 || this.alive > 0 || this.fade > 0 || this.auto > 0 || abs(this.look) > 0.01;
+	}
+	step(dt: number) {
+		this.land = Math.min(1, this.land + dt / 0.24);
+		if (!this.last) this.look = mix(this.look, 0, Math.min(1, dt * 5));
+		if (this.fade > 0) {
+			this.fade += dt / 0.35;
+			if (this.fade < 1) return;
+			// Something new to name, three clues in
+			this.which = (this.which + 1) % NAMES.length;
+			this.fade = this.alive = this.pulled = 0;
+			this.shown = 3;
+			this.land = 0;
+		} else if (this.alive > 0) {
+			this.alive += dt;
+			if (this.alive > 4.2 && !this.last) this.fade = 0.001;
+		} else if (this.auto > 0 && (this.auto -= dt) <= 0) {
+			this.clue();
+			this.auto = this.shown < 7 ? 0.42 : 0;
+		}
+	}
+	private clue() {
+		if (this.fade > 0 || this.shown >= 7) return;
+		this.shown++;
+		this.land = 0;
+		if (this.shown === 7) this.alive = 0.001;
+	}
+	draw(pen: Pen) {
+		const { ctx } = pen;
+		const t = this.alive;
+		const ease = 1 - (1 - this.land) ** 3;
+		const seen = 1 - this.fade;
+		// It hops once when it's named, then gets on with being itself
+		const hop = t > 0 && t < 0.5 ? sin((t / 0.5) * PI) : 0;
+		const calm = clamp((t - 0.5) * 2, 0, 1);
+		const sway = sin(t * 3.2) * calm;
+		ctx.save();
+		ctx.translate(this.which === 2 ? sway * 9 : 0, 52 - hop * 7 - (this.which === 2 ? calm * (2 + 2 * sin(t * 4)) : 0));
+		ctx.rotate(this.which === 0 ? sway * 0.1 : 0);
+		ctx.scale(1 + hop * 0.06, 1 - hop * 0.04);
+		Mystery.SHAPES[this.which]!.forEach((path, i) => {
+			const on = i < this.shown;
+			const newest = on && i === this.shown - 1;
+			ctx.save();
+			if (newest) ctx.translate(0, -12 * (1 - ease));
+			// The toast is the last clue, and it pops
+			if (this.which === 1 && i === 6 && t > 0) {
+				ctx.beginPath();
+				ctx.rect(-60, -90, 120, 72);
+				ctx.clip();
+				ctx.translate(0, 26 * (1 - clamp(t / 0.16, 0, 1)) - 7 * abs(sin(t * 6)) * Math.exp(-t * 1.6));
+			}
+			pen.line(path, 4, (on ? (newest ? ease : 1) : 0.14) * seen);
+			ctx.restore();
+		});
+		if (t > 0.25) {
+			const open = t % 1.9 > 1.76 ? 0.12 : 1;
+			for (const [x, y] of NAMES[this.which]!.eyes) pen.fill(oval(x + this.look * 3, y, 3.4, 4.6 * open), seen);
+			if (this.which !== 2) pen.line(curve(12, (k) => [(k - 0.5) * 9 + this.look * 3, (this.which ? 12 : -19) + 3 * sin(k * PI)]), 2, seen);
+		}
+		ctx.restore();
+		// Rain, which stops at the umbrella
+		if (this.which === 0 && calm > 0)
+			for (let i = 0; i < 18; i++) {
+				const x = (i - 8.5) * 11;
+				const y = ((t * 95 + i * 47) % 118) - 8;
+				if (abs(x) < 54 && y > 4 + (x * x) / 88) continue;
+				pen.line(segment(x, y, x, y + 7), 1.6, 0.55 * calm * seen);
+			}
+		for (let i = 0; i < 7; i++) {
+			const x = (i - 3) * SLOT.gap;
+			const wave = t > 0 ? 4 * Math.max(0, sin(t * 9 - i * 0.7)) * Math.exp(-t * 1.4) : 0;
+			pen.line(segment(x - SLOT.w / 2, SLOT.y - wave, x + SLOT.w / 2, SLOT.y - wave), 4, i < this.shown ? 1 : 0.25);
+		}
+	}
+	down(p: Pt) {
+		this.last = p;
+		this.auto = 0;
+	}
+	move(p: Pt) {
+		if (!this.last) return;
+		// Dragging scratches clues out one after another, and it watches your finger
+		this.pulled += hypot(p.x - this.last.x, p.y - this.last.y);
+		if (this.pulled > 42) {
+			this.pulled = 0;
+			this.clue();
+		}
+		this.look = clamp(p.x / 60, -1, 1);
+		this.last = p;
+	}
+	up(_: Pt, tap: boolean) {
+		this.last = null;
+		this.auto = 0;
+		if (!tap) return;
+		if (this.alive > 0.8) this.fade = Math.max(this.fade, 0.001);
+		else this.clue();
+	}
+	wake() {
+		if (!this.alive) this.auto = 0.3;
 	}
 }
 
@@ -1134,6 +1251,7 @@ export class Linkage implements Toy {
 }
 
 export const toys: Record<string, new () => Toy> = {
+	'Name It': Mystery,
 	Price: PriceTag,
 	Pounce: Pouncer,
 	Squint: Eye,

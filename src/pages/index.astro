@@ -18,6 +18,16 @@ const projects: {
 	code?: string; // source link, when the main link goes elsewhere
 }[] = [
 	{
+		name: 'Name It',
+		year: '2026',
+		lang: 'TYPESCRIPT',
+		blurb:
+			'Bet how many clues you’ll need, get exactly that many, then make one guess. Five mysteries a day, the same for everyone and one shared leaderboard.',
+		href: '/name-it/',
+		linkText: 'PLAY',
+		button: true,
+	},
+	{
 		name: 'Price',
 		year: '2026',
 		lang: 'TYPESCRIPT',
@@ -484,9 +494,12 @@ const projects: {
 		--b: 4px;
 	}
 
-	/* The four playable ones are fully lit, two to a row */
+	/* The playable ones are fully lit, two to a row. With an odd number, the newest gets a row to itself */
 	.solid {
 		grid-column: span 3;
+	}
+	.solid:first-child:nth-last-child(odd of .solid) {
+		grid-column: 1 / -1;
 	}
 	.solid .card-in {
 		background: var(--plate);
